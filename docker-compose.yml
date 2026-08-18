@@ -1,0 +1,31 @@
+# Development setup only — taskq itself needs nothing but a running
+# Valkey/Redis instance.
+services:
+  valkey:
+    image: valkey/valkey:8-alpine
+    # AOF persistence: a crash of the store loses at most ~1s of enqueued
+    # tasks. Recommended in production too (see "Durability" in README.md).
+    command: ["valkey-server", "--appendonly", "yes", "--appendfsync", "everysec"]
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "valkey-cli", "ping"]
+      interval: 2s
+      timeout: 2s
+      retries: 15
+    volumes:
+      - valkey-data:/data
+
+  # Containerized example worker (optional):
+  #   docker compose --profile example up --build
+  worker:
+    build: .
+    profiles: ["example"]
+    environment:
+      VALKEY_URL: redis://valkey:6379
+    depends_on:
+      valkey:
+        condition: service_healthy
+
+volumes:
+  valkey-data:

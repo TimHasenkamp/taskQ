@@ -1,0 +1,40 @@
+{{define "content"}}
+<section>
+  <h2>dead letter <span class="count">({{len .Dead}})</span></h2>
+  <p class="hint">tasks that exhausted their retries. inspect the payload, then retry (with a fresh retry budget) or delete.</p>
+  <table>
+    <thead><tr><th>id</th><th>type</th><th>queue</th><th class="num">died at</th><th>last error</th><th>payload</th><th></th></tr></thead>
+    <tbody>
+    {{range .Dead}}
+      <tr>
+        <td class="mono">{{short .ID}}</td>
+        <td>{{.Type}}</td>
+        <td>{{.Queue}}</td>
+        <td class="num">{{clock .DeadAt}}</td>
+        <td class="err">{{.LastError}}</td>
+        <td>
+          <details>
+            <summary>show</summary>
+            <pre class="payload">{{payload .Payload}}</pre>
+          </details>
+        </td>
+        <td class="actions">
+          <form method="post" action="/dead/retry">
+            <input type="hidden" name="queue" value="{{.Queue}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button type="submit" class="btn retry">retry</button>
+          </form>
+          <form method="post" action="/dead/delete">
+            <input type="hidden" name="queue" value="{{.Queue}}">
+            <input type="hidden" name="id" value="{{.ID}}">
+            <button type="submit" class="btn delete">delete</button>
+          </form>
+        </td>
+      </tr>
+    {{else}}
+      <tr><td colspan="7" class="empty">dead-letter queue is empty &mdash; nice.</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}

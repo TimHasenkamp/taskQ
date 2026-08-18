@@ -1,0 +1,38 @@
+{{define "content"}}
+<section>
+  <h2>active <span class="count" data-stat="active-count">({{len .Active}})</span></h2>
+  <table>
+    <thead><tr><th>id</th><th>type</th><th>queue</th><th class="num">attempt</th><th class="num">running for</th></tr></thead>
+    <tbody id="active-body">
+    {{range .Active}}
+      <tr><td class="mono">{{short .ID}}</td><td>{{.Type}}</td><td>{{.Queue}}</td><td class="num">{{.Retried}}/{{.MaxRetry}}</td><td class="num">{{dur .Duration}}</td></tr>
+    {{else}}
+      <tr><td colspan="5" class="empty">nothing running right now</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>recent</h2>
+  <table>
+    <thead><tr><th>id</th><th>type</th><th>queue</th><th>status</th><th class="num">retries</th><th class="num">duration</th><th>last error</th></tr></thead>
+    <tbody id="recent-body">
+    {{range .Recent}}
+      <tr>
+        <td class="mono">{{short .ID}}</td>
+        <td>{{.Type}}</td>
+        <td>{{.Queue}}</td>
+        <td><span class="badge st-{{.State}}">{{.State}}</span></td>
+        <td class="num">{{.Retried}}/{{.MaxRetry}}</td>
+        <td class="num">{{if .Duration}}{{dur .Duration}}{{else}}&ndash;{{end}}</td>
+        <td class="err">{{.LastError}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="7" class="empty">no recent jobs</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+  <p class="hint">completed jobs disappear once their retention window expires.</p>
+</section>
+{{end}}

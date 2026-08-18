@@ -1,0 +1,27 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>taskq</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <noscript><meta http-equiv="refresh" content="5"></noscript>
+</head>
+<body>
+<header>
+  <a class="logo" href="/">task<span class="accent">q</span></a>
+  <nav>
+    <a href="/"{{if eq .Page "index"}} class="active"{{end}}>overview</a>
+    <a href="/jobs"{{if eq .Page "jobs"}} class="active"{{end}}>jobs</a>
+    <a href="/dead"{{if eq .Page "dead"}} class="active"{{end}}>dead letter</a>
+  </nav>
+  <span id="conn" class="conn off" title="live updates">live</span>
+</header>
+<main>
+  {{if .Error}}<div class="error">backend error: {{.Error}}</div>{{end}}
+  {{block "content" .}}{{end}}
+</main>
+<footer>taskq &middot; at-least-once delivery &middot; backend: valkey / redis &middot; rendered {{clock .Now}}</footer>
+<script src="/static/app.js" defer></script>
+</body>
+</html>

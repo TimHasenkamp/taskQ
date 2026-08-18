@@ -1,0 +1,20 @@
+version: "2"
+
+linters:
+  enable:
+    - errcheck
+    - govet
+    - ineffassign
+    - staticcheck
+    - unused
+    - misspell
+    - unconvert
+    - unparam
+  settings:
+    staticcheck:
+      checks: ["all", "-ST1000"]
+
+formatters:
+  enable:
+    - gofmt
+    - goimports

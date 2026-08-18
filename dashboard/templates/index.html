@@ -1,0 +1,52 @@
+{{define "content"}}
+<section class="tiles">
+  <div class="tile"><span class="tile-label">pending</span><span class="tile-value" data-stat="pending">{{.Totals.Pending}}</span></div>
+  <div class="tile"><span class="tile-label">scheduled</span><span class="tile-value" data-stat="scheduled">{{.Totals.Scheduled}}</span></div>
+  <div class="tile"><span class="tile-label">retry</span><span class="tile-value" data-stat="retry">{{.Totals.Retry}}</span></div>
+  <div class="tile"><span class="tile-label">active</span><span class="tile-value" data-stat="active">{{.Totals.Active}}</span></div>
+  <div class="tile"><span class="tile-label">processed</span><span class="tile-value" data-stat="processed">{{.Totals.Processed}}</span></div>
+  <div class="tile"><span class="tile-label">failed</span><span class="tile-value" data-stat="failed">{{.Totals.Failed}}</span></div>
+  <div class="tile warn"><span class="tile-label">dead</span><span class="tile-value" data-stat="dead">{{.Totals.Dead}}</span></div>
+  <div class="tile"><span class="tile-label">workers</span><span class="tile-value" data-stat="workers">{{len .Workers}}</span></div>
+  <div class="tile"><span class="tile-label">throughput</span><span class="tile-value" data-stat="throughput">&ndash;</span><span class="tile-unit">/s</span></div>
+  <div class="tile"><span class="tile-label">avg latency</span><span class="tile-value" data-stat="avg">{{if .Totals.AvgDuration}}{{dur .Totals.AvgDuration}}{{else}}&ndash;{{end}}</span></div>
+</section>
+
+<section>
+  <h2>queues</h2>
+  <table>
+    <thead><tr><th>queue</th><th class="num">pending</th><th class="num">scheduled</th><th class="num">retry</th><th class="num">active</th><th class="num">dead</th><th class="num">processed</th><th class="num">failed</th><th class="num">avg</th></tr></thead>
+    <tbody id="queues-body">
+    {{range .Queues}}
+      <tr>
+        <td>{{.Queue}}</td>
+        <td class="num">{{.Pending}}</td>
+        <td class="num">{{.Scheduled}}</td>
+        <td class="num">{{.Retry}}</td>
+        <td class="num">{{.Active}}</td>
+        <td class="num">{{.Dead}}</td>
+        <td class="num">{{.Processed}}</td>
+        <td class="num">{{.Failed}}</td>
+        <td class="num">{{if .AvgDuration}}{{dur .AvgDuration}}{{else}}&ndash;{{end}}</td>
+      </tr>
+    {{else}}
+      <tr><td colspan="9" class="empty">no queues yet &mdash; enqueue a task to get started</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+
+<section>
+  <h2>workers</h2>
+  <table>
+    <thead><tr><th>worker</th><th>host</th><th>queues</th><th class="num">active / concurrency</th></tr></thead>
+    <tbody id="workers-body">
+    {{range .Workers}}
+      <tr><td>{{short .ID}}</td><td>{{.Host}}</td><td>{{.Queues}}</td><td class="num">{{.Active}} / {{.Concurrency}}</td></tr>
+    {{else}}
+      <tr><td colspan="4" class="empty">no workers online</td></tr>
+    {{end}}
+    </tbody>
+  </table>
+</section>
+{{end}}
